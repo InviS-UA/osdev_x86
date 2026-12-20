@@ -1,0 +1,2 @@
+The content of file test.txt
+Hello from file!
