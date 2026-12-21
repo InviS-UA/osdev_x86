@@ -1,30 +1,45 @@
 bits 16
 
-section .text
+section .entry
 
-global start
+extern main
 
-start:
-    mov si, msg_hello
-    call print
+global _start
 
-;
-; Prints the message at ds:si and halts
-;
-print:
-    lodsb
-    or al, al
-    jz .halt
-    mov ah, 0x0E                ; int 10h, ah = 0E: print character in tty mode
-    mov bh, 0                   ; page number
+_start:
+    cli
+
+    mov [boot_drive], dl
+    mov [partition_off], si
+    mov [partition_seg], ds
+
+    mov ax, ds
+    mov ss, ax
+    mov sp, 0x7C00
+    mov bp, sp
+
+    sti
+
+    mov ax, 0x0003
     int 10h
-    jmp print
+
+    mov dx, [partition_seg]
+    shl edx, 16
+    mov dx, [partition_off]
+    push edx
+
+    xor dx, dx
+    mov dl, [boot_drive]
+    push dx
+
+    call main
 
 .halt:
     cli
     hlt
     jmp .halt
 
-section .rodata
+boot_drive:         db 0
 
-msg_hello: db 'Hello from loader!', 13, 10, 0
+partition_off:      dw 0
+partition_seg:      dw 0

@@ -1,5 +1,5 @@
 export CC = ia16-elf-gcc
-export CFLAGS = -std=c11
+export CFLAGS =
 export LD = ia16-elf-gcc
 export LDFLAGS =
 export ASM = nasm
