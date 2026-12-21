@@ -1,7 +1,8 @@
 bits 16
 
-MBR_LOAD_ADDR       equ 0x7C00
-MBR_RELOC_ADDR      equ 0x0600
+MBR_LOAD_ADDR           equ 0x7C00
+MBR_RELOC_ADDR          equ 0x0600
+MBR_PARTITION_TABLE     equ MBR_RELOC_ADDR + 446
 
 section .entry
 
@@ -27,12 +28,3 @@ start:
 .reloc:
     cli
     hlt
-
-section .partitions
-
-attributes:     db 0
-chs_start:      times 3 db 0
-type:           db 0
-chs_end:        times 3 db 0
-lba:            dd 0
-size:           dd 0

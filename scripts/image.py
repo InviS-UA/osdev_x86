@@ -13,6 +13,8 @@ DISK_SIZE_MB = 250
 SECTOR_SIZE = 512
 PARTITION_ACTIVE = 0x80
 
+MBR_BOOT_SIGNATURE = 0xAA55
+
 PROJ_DIR = os.environ['PROJ_DIR']
 
 PARTITION_TYPES = {
@@ -114,6 +116,7 @@ def create_partition(target: str, start: int, fs: str):
     
     for i in range(1, 4):
         mbr.partitions[i] = PartitionEntry()
+    mbr.boot_signature = MBR_BOOT_SIGNATURE
     write_mbr(target, mbr)
 
 
