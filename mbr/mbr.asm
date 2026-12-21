@@ -4,7 +4,7 @@ MBR_LOAD_ADDR           equ 0x7C00
 MBR_RELOC_ADDR          equ 0x0600
 MBR_PARTITION_TABLE     equ MBR_RELOC_ADDR + 446
 
-section .entry
+section .text
 
 global start
 

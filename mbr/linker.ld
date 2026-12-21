@@ -6,7 +6,6 @@ SECTIONS
 {
     . = addr;
 
-    .entry  : { *(.entry) }
     .text   : { *(.text) }
     .data   : { *(.data) }
     .rodata : { *(.rodata) }
