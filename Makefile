@@ -4,11 +4,14 @@ all: image
 
 image: $(BUILD_DIR)/image.img
 
-$(BUILD_DIR)/image.img: mbr
+$(BUILD_DIR)/image.img: mbr loader
 	@python3 scripts/image.py $@
 
 mbr:
 	@$(MAKE) -C mbr/
+
+loader:
+	@$(MAKE) -C loader/
 
 run: $(BUILD_DIR)/image.img
 	@qemu-system-i386 -hda $<
@@ -16,4 +19,4 @@ run: $(BUILD_DIR)/image.img
 clean:
 	@rm -rf $(BUILD_DIR)/*
 
-.PHONY: all image mbr run clean
+.PHONY: all image mbr loader run clean

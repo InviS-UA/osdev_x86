@@ -2,6 +2,7 @@ import sys
 import os
 from ctypes import LittleEndianStructure, c_uint8, c_uint16, c_uint32, sizeof
 from pathlib import Path
+from io import SEEK_SET
 
 import sh
 
@@ -120,6 +121,20 @@ def create_partition(target: str, start: int, fs: str):
     write_mbr(target, mbr)
 
 
+def install_mbr(target: str, mbr: str):
+    with open(mbr, 'rb') as fmbr:
+        with os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT), 'wb+') as ftarget:
+            ftarget.seek(0, SEEK_SET)
+            ftarget.write(fmbr.read())
+
+
+def install_loader(target: str, loader: str, offset=0):
+    with open(loader, 'rb') as floader:
+        with os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT), 'wb+') as ftarget:
+            ftarget.seek(offset * SECTOR_SIZE, SEEK_SET)
+            ftarget.write(floader.read())
+
+
 target = sys.argv[1]
 partition_offset = 2048
 
@@ -129,12 +144,20 @@ run('dd',
     f'bs={DISK_SIZE_MB}M',
     'count=1')
 
-run('dd',
-    f'if={PROJ_DIR}/build/mbr.bin',
-    f'of={target}',
-    'conv=notrunc')
+install_mbr(target, f'{PROJ_DIR}/build/mbr.bin')
+
+install_loader(target, f'{PROJ_DIR}/build/loader.bin', 1)
 
 create_partition(target, partition_offset, 'fat16')
+
+loader_sectors = (os.path.getsize(f'{PROJ_DIR}/build/loader.bin') + SECTOR_SIZE - 1) // SECTOR_SIZE
+loader_sectors_offset = find_symbol_in_map_file(f'{PROJ_DIR}/build/mbr.map', 'loader_sectors')
+loader_sectors_offset -= 0x600
+
+with os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT), 'wb+') as ftarget:
+    ftarget.seek(loader_sectors_offset, SEEK_SET)
+    ftarget.write(loader_sectors.to_bytes(2, 'little'))
+
 create_fs(target, 1, partition_offset)
 
 entries = [str(p) for p in Path(f'{PROJ_DIR}/image/root/').iterdir()]
