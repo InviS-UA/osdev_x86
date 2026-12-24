@@ -172,7 +172,7 @@ void printf(const char* fmt, ...)
                         break;
                     }
 
-                    if (n > 0)
+                    if (n >= 0)
                     {
                         puts(ulltoa(n, buf, base));
                     }
@@ -213,6 +213,7 @@ void printf(const char* fmt, ...)
             base = 10;
             sign = false;
             number = false;
+
             break;
         }
 
