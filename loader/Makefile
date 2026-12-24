@@ -1,6 +1,7 @@
 ASMFLAGS += -f elf
 CFLAGS += -ffreestanding -nostdlib -mcmodel=small
 LDFLAGS += -T linker.ld -nostdlib
+LIBS += -lgcc
 
 SRC_ASM=$(wildcard *.asm)
 SRC_C=$(wildcard *.c)
@@ -11,7 +12,7 @@ all: $(BUILD_DIR)/loader.bin
 
 $(BUILD_DIR)/loader.bin: $(OBJ_ASM) $(OBJ_C)
 	@mkdir -p $(@D)
-	$(LD) $(LDFLAGS) -Wl,-Map=$(BUILD_DIR)/loader.map -o $@ $^
+	$(LD) $(LDFLAGS) -Wl,-Map=$(BUILD_DIR)/loader.map -o $@ $^ $(LIBS)
 
 $(BUILD_DIR)/loader/%.o: %.c
 	@mkdir -p $(@D)
